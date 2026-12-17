@@ -1,0 +1,17 @@
+/* Panel privado de prospección: tema claro, aparte del sitio. */
+.panel { min-height: 100vh; background: #f8fafc; color: #1e293b; font-family: var(--sans); }
+.panel a { text-decoration: none; }
+.panel input, .panel select, .panel textarea { color: #1e293b; background: #fff; font: inherit; }
+.panel code { background: #f1f5f9; border-radius: .25rem; padding: 0 .25rem; font-size: .875em; }
+
+.prosa h1 { font-size: 1.5rem; font-weight: 700; margin: 1.5rem 0 .75rem; }
+.prosa h2 { font-size: 1.25rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
+.prosa h3 { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 .5rem; }
+.prosa p { margin: .5rem 0; line-height: 1.65; }
+.prosa ul { list-style: disc; padding-left: 1.5rem; margin: .5rem 0; }
+.prosa ol { list-style: decimal; padding-left: 1.5rem; margin: .5rem 0; }
+.prosa li { margin: .2rem 0; }
+.prosa a { color: #15803d; text-decoration: underline; word-break: break-all; }
+.prosa table { width: 100%; font-size: .875rem; margin: .75rem 0; border-collapse: collapse; }
+.prosa th, .prosa td { border: 1px solid #e2e8f0; padding: .25rem .5rem; text-align: left; vertical-align: top; }
+.prosa th { background: #f8fafc; }

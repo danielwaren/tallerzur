@@ -1,5 +1,8 @@
+import { guardarEntrante } from "@/lib/panel/datos";
+import { supabaseConfigurado } from "@/lib/panel/supabase";
+import { cookieDe } from "@/lib/panel/sesion";
 import {
-  CONTACT_EMAIL, buildEmail, isSpam, normalizeContact, validateContact,
+  CONTACT_EMAIL, buildEmail, contactKind, isSpam, servicioLabel, normalizeContact, validateContact,
   whatsappFallbackText, whatsappUrl, type ContactInput,
 } from "@/lib/contact";
 
@@ -70,6 +73,30 @@ function reply(asHtml: boolean, status: number, result: Result, input?: ContactI
   return Response.json(result, { status, headers: { "cache-control": "no-store" } });
 }
 
+/** Guarda el mensaje en Supabase. Nunca lanza: devuelve si quedó guardado. */
+async function guardarEnPanel(input: ContactInput, request: Request): Promise<boolean> {
+  if (!(await supabaseConfigurado())) return false;
+  const esCorreo = contactKind(input.contacto) === "email";
+  try {
+    await guardarEntrante({
+      nombre: input.nombre,
+      negocio: input.negocio,
+      comuna: input.comuna,
+      rubro: input.rubro,
+      sitio: input.sitio,
+      correo: esCorreo ? input.contacto : "",
+      telefono: esCorreo ? "" : input.contacto,
+      servicio: servicioLabel(input.servicio),
+      mensaje: input.mensaje,
+      ref: cookieDe(request, "tz_ref") ?? "",
+    });
+    return true;
+  } catch (error) {
+    console.error("[contacto] no se pudo guardar en el panel", error);
+    return false;
+  }
+}
+
 export async function POST(request: Request): Promise<Response> {
   const type = request.headers.get("content-type") ?? "";
   const asHtml = type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data");
@@ -101,8 +128,13 @@ export async function POST(request: Request): Promise<Response> {
     return reply(asHtml, 422, { ok: false, code: "invalid", message: "Revisa los campos marcados.", errors }, input);
   }
 
+  // Además del correo, el mensaje queda en el panel (/panel/entrantes).
+  // Si eso funciona, un fallo del correo ya no pierde el mensaje.
+  const guardado = await guardarEnPanel(input, request);
+
   const apiKey = await readEnv("RESEND_API_KEY");
   if (!apiKey) {
+    if (guardado) return reply(asHtml, 200, { ok: true });
     return reply(asHtml, 503, {
       ok: false,
       code: "no-config",
@@ -125,10 +157,12 @@ export async function POST(request: Request): Promise<Response> {
     });
     if (!response.ok) {
       console.error("[contacto] Resend respondió", response.status, await response.text().catch(() => ""));
+      if (guardado) return reply(asHtml, 200, { ok: true });
       return reply(asHtml, 502, { ok: false, code: "send-failed", message: "No pudimos enviar el mensaje." }, input);
     }
   } catch (error) {
     console.error("[contacto] fallo de red con Resend", error);
+    if (guardado) return reply(asHtml, 200, { ok: true });
     return reply(asHtml, 502, { ok: false, code: "send-failed", message: "No pudimos enviar el mensaje." }, input);
   }
 

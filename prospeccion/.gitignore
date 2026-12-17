@@ -1,0 +1,7 @@
+# Copias de trabajo locales: la fuente de verdad es Supabase (panel /panel).
+# Tienen datos de contacto de terceros: no se suben a GitHub.
+data/
+borradores/
+OPORTUNIDADES.md
+*.tmp
+.env
