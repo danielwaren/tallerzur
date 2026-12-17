@@ -4,6 +4,9 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "@/lib/seo";
 import { OG_IMAGE } from "@/lib/media";
 import "./fonts.css";
 import "./globals.css";
+import "./intro-sound.css";
+import "./fiordo.css";
+import "./contact-letter.css";
 
 /**
  * Tipografía autoalojada.
@@ -12,8 +15,8 @@ import "./globals.css";
  * macOS — el resto del mundo recibía Times New Roman. Y se descargaban Geist y
  * Geist Mono, que el CSS no usaba en ninguna parte.
  *
- * Fraunces (serif variable de display) e Inter (etiquetas en versalitas) se
- * sirven desde /fonts. NO se usa `next/font/google`: bajo vinext emite rutas
+ * Big Shoulders Display (titulares) e Instrument Sans (texto) se sirven
+ * desde /fonts. NO se usa `next/font/google`: bajo vinext emite rutas
  * absolutas del sistema de archivos —url(C:/Users/.../.vinext/fonts/...)— en
  * el CSS del build, que jamás resuelven en producción. Verificado sobre el
  * artefacto compilado. Ver app/fonts.css.
@@ -59,17 +62,21 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var q=new URLSearchParams(location.search),s=sessionStorage;if(q.has("intro"))s.removeItem("tz-intro");if(!s.getItem("tz-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("intro-on")}catch(e){}})()`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es-CL">
+    <html lang="es-CL" suppressHydrationWarning>
       {/* Relativo a propósito: con `metadataBase` el ícono salía como
           https://tallerzur.cl/favicon.svg, que no existe fuera de producción. */}
       <head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        {/* Antes del primer pintado: decide si se muestra la intro. */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>
       <body className="antialiased">{children}</body>
     </html>

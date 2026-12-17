@@ -11,6 +11,7 @@ import {
 } from "@/lib/weather-states";
 import { afterLoadIdle } from "@/lib/idle";
 import { getLiveWeather } from "@/lib/live-weather";
+import { weatherBus } from "@/lib/weather-bus";
 
 const LIVE_WEATHER_REFRESH_MS = 15 * 60 * 1000;
 
@@ -534,6 +535,7 @@ export default function WeatherLayer() {
 
     const draw = (now: number) => {
       if (covered) {
+        weatherBus.covered = true;
         ctx.clearRect(0, 0, width, height);
         running = false;
         return;
@@ -552,6 +554,14 @@ export default function WeatherLayer() {
       }
 
       const windX = globalWind(t) * (0.35 + weather.wind * 0.65);
+
+      // El sonido de lluvia (lib/rain-audio) lee esto: suena lo que se ve.
+      weatherBus.rain = weather.rain;
+      weatherBus.wind = weather.wind;
+      weatherBus.windX = windX;
+      weatherBus.drip = weather.drip;
+      weatherBus.condensation = weather.condensation;
+      weatherBus.covered = false;
 
       if (pointer.active) {
         splatWake(field, pointer.x, pointer.y, pointer.vx, pointer.vy, dt);

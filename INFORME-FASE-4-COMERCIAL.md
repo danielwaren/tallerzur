@@ -105,7 +105,7 @@ Se recuperó y modernizó el efecto en que las tarjetas se superponen al hacer s
 - **Validación:** `lib/contact.ts` es la misma en el navegador y en el servidor. Errores por campo con `aria-describedby`, y el foco salta al primer campo con error.
 - **`POST /api/contacto`:**
   - Responde JSON al formulario con JS y una página HTML legible a navegadores sin JS.
-  - Envía con `fetch` a la API de Resend, sin SDK, a **danielguz.ga@gmail.com** (correo provisorio hasta tener el corporativo; se cambia en `CONTACT_EMAIL`, en `lib/contact.ts`, y cambia en todo el sitio), con `reply_to` si la persona dejó correo.
+  - Envía con `fetch` a la API de Resend, sin SDK, a **contactotallerzur@gmail.com** (correo provisorio hasta tener el corporativo; se cambia en `CONTACT_EMAIL`, en `lib/contact.ts`, y cambia en todo el sitio), con `reply_to` si la persona dejó correo.
   - Antispam: honeypot y marca de tiempo (rechaza envíos en menos de 3 s). A un bot se le responde "ok" sin enviar nada.
   - Sin `RESEND_API_KEY` responde 503 `no-config`.
 - **Estados:** "Enviando…" · "Listo, {nombre}. Te respondemos en menos de 24 horas." · error. Si falla el envío o falta la clave, aparece un botón **"Enviar por WhatsApp" que ya lleva escrito lo que la persona puso en el formulario**.
@@ -181,7 +181,7 @@ scroll en un celular real.
 3. **Plazos típicos** para la FAQ "¿Cuánto se demora?". Hoy dice que el plazo va por escrito en la cotización. Si me das un rango, lo agrego.
 4. **Mantención a sitios hechos por otros.** En el plan propuse "la hayamos hecho nosotros o no". Como no lo confirmaste, el texto dice "cualquier negocio que ya tiene web y no puede quedarse sin ella en temporada". Si atiendes sitios de terceros, conviene decirlo explícito.
 5. **Resend, antes de publicar:**
-   - Mientras no haya dominio verificado, el remitente es `onboarding@resend.dev`, y Resend solo deja enviar al correo dueño de la cuenta: **crea la cuenta de Resend con danielguz.ga@gmail.com**.
+   - Mientras no haya dominio verificado, el remitente es `onboarding@resend.dev`, y Resend solo deja enviar al correo dueño de la cuenta: **crea la cuenta de Resend con contactotallerzur@gmail.com**.
    - Cuando tengas el correo corporativo: verificar `tallerzur.cl` en Resend, poner `CONTACT_FROM="TallerZur <web@tallerzur.cl>"` y cambiar `CONTACT_EMAIL`.
    - Cargar la clave con `wrangler secret put RESEND_API_KEY`.
    - Para probar en local, `.env.local` con `RESEND_API_KEY=...` (ya está en `.gitignore`).
