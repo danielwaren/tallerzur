@@ -96,7 +96,7 @@ test("la sección Nosotros no depende de GSAP para verse", async () => {
 test("el contacto es el real de TallerZur, no el placeholder de Puerto Cisnes", async () => {
   const html = await renderHome();
   assert.doesNotMatch(html, /hola@puertocisnes\.cl/, "ese buzón no existe, era el placeholder del destino turístico");
-  assert.match(html, /danielguz\.ga@gmail\.com/i, "correo provisorio hasta el corporativo");
+  assert.match(html, /contactotallerzur@gmail\.com/i, "correo provisorio hasta el corporativo");
   assert.match(html, /wa\.me\/56940068228/);
 });
 
@@ -166,7 +166,8 @@ test("sin terceros en la ruta crítica de imágenes (Wikimedia retirado)", async
 
 test("preguntas frecuentes en <details> y JSON-LD FAQPage con las mismas preguntas", async () => {
   const html = await renderHome();
-  const details = html.match(/<details\b/gi) ?? [];
+  // Solo las preguntas: el formulario también usa un <details> (datos opcionales).
+  const details = html.match(/<details\b(?![^>]*form-more)/gi) ?? [];
   assert.ok(details.length >= 5, `hay ${details.length} preguntas`);
   const faq = jsonLdBlocks(html).find((d) => d["@type"] === "FAQPage");
   assert.ok(faq, "falta FAQPage");
@@ -194,18 +195,21 @@ test("la imagen para compartir es un JPEG 1200×630", async () => {
   assert.match(html, /property="og:image:height"[^>]+content="630"/i);
 });
 
-test("formulario de contacto completo, con honeypot y comunas de Aysén", async () => {
+test("formulario de contacto (carta), con honeypot y cada blanco etiquetado", async () => {
   const html = await renderHome();
-  const form = html.match(/<form[^>]*class="contact-form"[\s\S]*?<\/form>/i)?.[0] ?? "";
+  const form = html.match(/<form[^>]*class="contact-form[^"]*"[\s\S]*?<\/form>/i)?.[0] ?? "";
   assert.match(form, /action="\/api\/contacto"/);
   assert.match(form, /method="post"/i);
-  for (const name of ["nombre", "negocio", "comuna", "rubro", "sitio", "servicio", "mensaje", "contacto", "website"]) {
+  // Formulario corto: comuna, rubro y sitio son opcionales en el servidor y
+  // ya no se piden en pantalla.
+  for (const name of ["nombre", "negocio", "servicio", "mensaje", "contacto", "website"]) {
     assert.match(form, new RegExp(`name="${name}"`), `falta el campo ${name}`);
   }
-  for (const name of ["nombre", "negocio", "comuna", "rubro", "sitio", "servicio", "mensaje", "contacto"]) {
+  for (const name of ["nombre", "negocio", "mensaje", "contacto"]) {
     assert.match(form, new RegExp(`<label[^>]+for="contacto-${name}"`), `el campo ${name} no tiene label`);
   }
-  assert.equal((form.match(/<option value="(Guaitecas|Cisnes|Lago Verde|Aysén|Coyhaique|Río Ibáñez|Chile Chico|Cochrane|O&#x27;Higgins|O'Higgins|Tortel)"/g) ?? []).length, 10);
+  // Los servicios son radios dentro de su <label>, uno por opción.
+  assert.equal((form.match(/type="radio"[^>]*name="servicio"/g) ?? []).length, 4);
 });
 
 /* ── Mantención, Nosotros y contacto (rediseño) ─────────────────────── */

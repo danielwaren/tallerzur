@@ -11,7 +11,7 @@
  * (hola@tallerzur.cl): cambiarlo aquí lo cambia en todo el sitio, en el
  * JSON-LD y en el destino de los mensajes del formulario.
  */
-export const CONTACT_EMAIL = "danielguz.ga@gmail.com";
+export const CONTACT_EMAIL = "contactotallerzur@gmail.com";
 export const WHATSAPP_NUMBER = "56940068228";
 export const WHATSAPP_DISPLAY = "+56 9 4006 8228";
 export const WHATSAPP_DEFAULT_TEXT = "Hola TallerZur, quiero conversar sobre una página web para mi negocio.";
@@ -151,17 +151,17 @@ export function validateContact(input: ContactInput): ContactErrors {
   };
 
   length("nombre", "tu nombre");
-  length("negocio", "el nombre de tu negocio");
+  // Negocio, comuna y rubro son opcionales: el formulario corto pide solo lo
+  // necesario para responder. Si vienen, se validan igual.
+  length("negocio", "el nombre de tu negocio", false);
   length("mensaje", "el mensaje");
   if (input.mensaje && input.mensaje.length < LIMITS.mensaje.min) {
     errors.mensaje = "Cuéntanos un poco más (al menos 10 caracteres).";
   }
 
-  if (!input.comuna) errors.comuna = "Elige tu comuna.";
-  else if (!COMUNA_OPTIONS.includes(input.comuna)) errors.comuna = "Elige una comuna de la lista.";
+  if (input.comuna && !COMUNA_OPTIONS.includes(input.comuna)) errors.comuna = "Elige una comuna de la lista.";
 
-  if (!input.rubro) errors.rubro = "Elige el rubro de tu negocio.";
-  else if (!(RUBROS as readonly string[]).includes(input.rubro)) errors.rubro = "Elige un rubro de la lista.";
+  if (input.rubro && !(RUBROS as readonly string[]).includes(input.rubro)) errors.rubro = "Elige un rubro de la lista.";
 
   if (!input.servicio) errors.servicio = "Elige qué te interesa.";
   else if (!parseServicio(input.servicio)) errors.servicio = "Elige una opción de la lista.";
@@ -181,12 +181,13 @@ export function validateContact(input: ContactInput): ContactErrors {
 
 /** Correo que recibe CONTACT_EMAIL. Texto plano: nada que escapar en HTML. */
 export function buildEmail(input: ContactInput) {
-  const subject = `Contacto web: ${input.negocio} (${input.comuna})`.slice(0, 160);
+  const who = input.negocio || input.nombre;
+  const subject = `Contacto web: ${who}${input.comuna ? ` (${input.comuna})` : ""}`.slice(0, 160);
   const lines = [
     `Nombre: ${input.nombre}`,
-    `Negocio: ${input.negocio}`,
-    `Comuna: ${input.comuna}`,
-    `Rubro: ${input.rubro}`,
+    `Negocio: ${input.negocio || "no indicó"}`,
+    `Comuna: ${input.comuna || "no indicó"}`,
+    `Rubro: ${input.rubro || "no indicó"}`,
     `Sitio actual: ${input.sitio || "no tiene / no indicó"}`,
     `Servicio: ${servicioLabel(input.servicio)}`,
     `Contacto: ${input.contacto}`,

@@ -1,0 +1,55 @@
+/* ── Intro (contador 000 → 100) ──────────────────────────────────────── */
+.intro{display:none}
+.intro-on .intro{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:var(--ink);color:#c4c7be;
+  /* Red de seguridad: si el JS no llega, se retira solo. */
+  animation:introFailsafe .8s var(--ease) 3.4s forwards}
+/* Salida suave: primero se va el texto, luego el telón se disuelve sobre
+   la portada, que ya está empezando a entrar. */
+.intro-leaving .intro{opacity:0;transition:opacity 1.4s cubic-bezier(.45,0,.2,1) .15s;pointer-events:none}
+.intro-leaving .intro>*{opacity:0;transition:opacity .55s ease,transform .7s var(--ease)}
+.intro-leaving .intro-phrase{transform:translateY(-12px)}
+.intro-leaving .intro-line{transform:scaleX(1)!important}
+@keyframes introFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+
+.intro-phrase{display:grid;justify-items:center;gap:.2rem;margin:0;font:italic 400 clamp(1.1rem,2vw,1.6rem)/1.25 var(--serif);color:#aeb1a7;text-align:center}
+.intro-phrase span{opacity:0;transform:translateY(12px);animation:introLine .8s var(--ease) forwards}
+.intro-phrase span:nth-child(2){animation-delay:.3s;color:#d9dcd2}
+@keyframes introLine{to{opacity:1;transform:none}}
+
+.intro-coords{position:absolute;left:var(--gutter);bottom:2.2rem;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#6f746c}
+.intro-count{position:absolute;left:50%;bottom:1.8rem;transform:translateX(-50%);display:flex;align-items:baseline;gap:.5rem;font:400 clamp(2.4rem,4.4vw,4.4rem)/1 var(--serif);letter-spacing:-.05em;color:#d2d5cb;font-variant-numeric:tabular-nums}
+.intro-count b{font-weight:400}
+.intro-count small{font:500 .62rem var(--sans);letter-spacing:.16em;color:#6f746c}
+.intro-line{position:absolute;left:0;bottom:0;width:100%;height:1px;background:#8a958a;transform:scaleX(0);transform-origin:left}
+
+.intro-sound{position:absolute;right:var(--gutter);bottom:2rem;display:flex;align-items:center;gap:.7rem;padding:.55rem .9rem;border:1px solid rgba(216,219,208,.22);border-radius:999px;background:transparent;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#a9aea4;cursor:pointer;transition:border-color .3s,color .3s}
+.intro-sound:hover{border-color:rgba(216,219,208,.6);color:#e3e6dc}
+.intro-sound[aria-pressed="true"]{color:#e3e6dc;border-color:rgba(216,219,208,.55)}
+.sound-toggle.is-waiting i{animation:soundWait 1.4s ease-in-out infinite}
+@keyframes soundWait{50%{opacity:.35}}
+
+/* Mientras está la intro: el header espera y la portada no anima todavía. */
+.header{transition:opacity 1.2s var(--ease) .5s,transform 1.2s var(--ease) .5s}
+.intro-on .header{opacity:0;transform:translateY(-14px);pointer-events:none}
+.intro-on:not(.intro-leaving) :is(.reveal,.reveal-rise){animation-play-state:paused}
+.intro-on body{overflow:hidden}
+
+@media (max-width:760px){
+  .intro-coords{display:none}
+  .intro-count{left:var(--gutter);transform:none}
+  .intro-sound{bottom:2.1rem;padding:.5rem .75rem;font-size:.6rem}
+}
+
+/* ── Ícono de ondas (intro y header) ─────────────────────────────────── */
+.intro-sound i,.sound-toggle i{display:inline-flex;align-items:center;gap:2px;height:12px}
+.intro-sound i span,.sound-toggle i span{display:block;width:2px;height:3px;border-radius:1px;background:currentColor;transition:height .3s}
+:is(.intro-sound,.sound-toggle) i.is-on span{animation:soundBar 1.1s ease-in-out infinite}
+:is(.intro-sound,.sound-toggle) i.is-on span:nth-child(2){animation-delay:-.35s}
+:is(.intro-sound,.sound-toggle) i.is-on span:nth-child(3){animation-delay:-.7s}
+:is(.intro-sound,.sound-toggle) i.is-on span:nth-child(4){animation-delay:-.2s}
+@keyframes soundBar{0%,100%{height:3px}50%{height:12px}}
+
+/* ── Botón de sonido en el header ────────────────────────────────────── */
+.sound-toggle{display:inline-flex;align-items:center;gap:.55rem;min-height:2.4rem;padding:.45rem .2rem;border:0;background:transparent;font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;opacity:.78;cursor:pointer;transition:opacity .3s}
+.sound-toggle:hover,.sound-toggle[aria-pressed="true"]{opacity:1}
+@media (max-width:1000px){.sound-toggle-label{display:none}}

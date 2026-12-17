@@ -5,8 +5,10 @@ import SiteHeader from "@/components/SiteHeader";
 import ContactPanel from "@/components/ContactPanel";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import PageEffects from "@/components/PageEffects";
+import IntroLoader from "@/components/IntroLoader";
+import TrustFiordo from "@/components/trust/TrustFiordo";
 import { media } from "@/lib/media";
-import { SERVICES, TRUST, ABOUT } from "@/lib/services";
+import { SERVICES, ABOUT } from "@/lib/services";
 import { PROJECTS } from "@/lib/projects";
 import { FAQ } from "@/lib/faq";
 import { COORDS, professionalServiceJsonLd, faqJsonLd } from "@/lib/seo";
@@ -25,6 +27,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(professionalServiceJsonLd()) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd()) }} />
 
+      <IntroLoader />
       <a className="skip-link" href="#servicios">Saltar al contenido</a>
       <WeatherLayer />
       <SiteHeader />
@@ -57,17 +60,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="trust" aria-label="Por qué TallerZur">
-          <ul>
-            {TRUST.map((item, index) => (
-              <li key={item.title} data-reveal style={{ transitionDelay: `${index * 70}ms` }}>
-                <small>{String(index + 1).padStart(2, "0")}</small>
-                <strong>{item.title}</strong>
-                <span>{item.text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <TrustFiordo />
 
         <section id="servicios" className="projects" aria-labelledby="servicios-title">
           <div className="projects-heading">
