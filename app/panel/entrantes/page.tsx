@@ -34,10 +34,11 @@ export default async function Entrantes() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-slate-900">
-                    {e.negocio} <span className="font-normal text-slate-500">· {e.nombre}</span>
+                    {e.negocio || e.nombre}
+                    {e.negocio && <span className="font-normal text-slate-500"> · {e.nombre}</span>}
                     {!e.leido && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Nuevo</span>}
                   </p>
-                  <p className="text-xs text-slate-500">{fecha(e.creado)} · {e.comuna} · {e.rubro}</p>
+                  <p className="text-xs text-slate-500">{[fecha(e.creado), e.comuna, e.rubro].filter(Boolean).join(" · ")}</p>
                 </div>
                 <form method="post" action={`/api/panel/entrantes/${e.id}`}>
                   <input type="hidden" name="leido" value={e.leido ? "0" : "1"} />
