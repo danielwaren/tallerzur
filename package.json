@@ -20,11 +20,14 @@
     "db:generate": "bash scripts/sites-env.sh -- drizzle-kit generate"
   },
   "dependencies": {
+    "@types/three": "^0.187.0",
     "drizzle-orm": "0.45.2",
     "gsap": "^3.13.0",
+    "marked": "^15.0.12",
     "next": "16.2.6",
     "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react-dom": "19.2.6",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",

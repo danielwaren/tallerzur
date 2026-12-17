@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { whatsappUrl } from "@/lib/contact";
+import SoundToggle from "@/components/SoundToggle";
 
 /** Secciones que sigue el indicador del header (en orden vertical). */
 const sectionLinks = [
@@ -127,6 +128,7 @@ export default function SiteHeader() {
               <a key={link.id} href={`#${link.id}`} aria-current={activeSection === link.id ? "true" : undefined}>{link.label}</a>
             ))}
           </nav>
+          <SoundToggle />
           <a className="header-wa" href={whatsappHref} target="_blank" rel="noopener">WhatsApp<i aria-hidden="true">↗</i></a>
           <button
             ref={menuButtonRef}

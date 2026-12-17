@@ -28,12 +28,21 @@ test("un formulario completo y correcto no tiene errores", () => {
   assert.deepEqual(validateContact(normalizeContact(valid)), {});
 });
 
+test("el formulario corto (sin datos del negocio) es válido", () => {
+  const corto = { ...valid, negocio: "", comuna: "", rubro: "" };
+  assert.deepEqual(validateContact(normalizeContact(corto)), {});
+  assert.match(buildEmail(normalizeContact(corto)).subject, /Contacto web: Ana Pérez$/);
+});
+
 test("los campos requeridos se exigen con mensajes humanos", () => {
   const errors = validateContact(normalizeContact({}));
-  for (const field of ["nombre", "negocio", "comuna", "rubro", "servicio", "mensaje", "contacto"]) {
+  for (const field of ["nombre", "servicio", "mensaje", "contacto"]) {
     assert.ok(errors[field], `falta error para ${field}`);
   }
-  assert.equal(errors.sitio, undefined, "el sitio actual es opcional");
+  // Formulario corto: los datos del negocio son opcionales.
+  for (const field of ["sitio", "negocio", "comuna", "rubro"]) {
+    assert.equal(errors[field], undefined, `${field} es opcional`);
+  }
   assert.match(errors.nombre, /Falta tu nombre/);
 });
 
@@ -201,7 +210,7 @@ test("ruta: válido y con clave → un solo POST a Resend, al correo de contacto
     assert.equal(init.method, "POST");
     assert.equal(init.headers.Authorization, "Bearer re_test_clave_falsa");
     const payload = JSON.parse(init.body);
-    assert.deepEqual(payload.to, ["danielguz.ga@gmail.com"]);
+    assert.deepEqual(payload.to, ["contactotallerzur@gmail.com"]);
     assert.equal(payload.reply_to, "ana@example.com");
     assert.match(payload.subject, /Cabañas Río Cisnes/);
     assert.match(payload.text, /Mantención garantizada/);

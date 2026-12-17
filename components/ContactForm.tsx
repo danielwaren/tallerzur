@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  AYSEN_COMUNAS, OUTSIDE_AYSEN, RUBROS, SERVICIOS, LIMITS,
+  SERVICIOS, LIMITS,
   normalizeContact, validateContact, whatsappUrl, whatsappFallbackText,
   type ContactErrors, type ContactField, type ContactInput, type ServicioId,
 } from "@/lib/contact";
@@ -13,7 +13,7 @@ type Status = "idle" | "sending" | "sent" | "error" | "no-config";
 /** Con dos barras de señal, 20 s es un límite razonable antes de ofrecer WhatsApp. */
 const TIMEOUT_MS = 20000;
 
-const FIELD_ORDER: ContactField[] = ["nombre", "negocio", "comuna", "rubro", "sitio", "servicio", "mensaje", "contacto"];
+const FIELD_ORDER: ContactField[] = ["nombre", "negocio", "servicio", "mensaje", "contacto", "sitio", "comuna", "rubro"];
 
 type Props = {
   servicio: ServicioId | null;
@@ -88,9 +88,6 @@ export default function ContactForm({ servicio, onServicioChange }: Props) {
     onInput: () => errors[field] && setErrors((current) => ({ ...current, [field]: undefined })),
   });
 
-  const error = (field: ContactField) =>
-    errors[field] ? <p className="field-error" id={`${field}-error`}>{errors[field]}</p> : null;
-
   if (status === "sent") {
     return (
       <div className="form-done" role="status" aria-live="polite">
@@ -107,66 +104,60 @@ export default function ContactForm({ servicio, onServicioChange }: Props) {
   const failed = status === "error" || status === "no-config";
 
   return (
-    <form ref={formRef} id="contacto-form" className="contact-form" action="/api/contacto" method="post" noValidate onSubmit={onSubmit}>
-      <div className="form-grid">
-        <div className="field">
-          <label htmlFor="contacto-nombre">Nombre</label>
-          <input {...fieldProps("nombre")} type="text" autoComplete="name" maxLength={LIMITS.nombre.max} required />
-          {error("nombre")}
-        </div>
-        <div className="field">
-          <label htmlFor="contacto-negocio">Negocio</label>
-          <input {...fieldProps("negocio")} type="text" autoComplete="organization" maxLength={LIMITS.negocio.max} placeholder="Hostal, cabañas…" required />
-          {error("negocio")}
-        </div>
-        <div className="field">
-          <label htmlFor="contacto-comuna">Comuna</label>
-          <select {...fieldProps("comuna")} defaultValue="" required>
-            <option value="" disabled>Elige</option>
-            <optgroup label="Región de Aysén">
-              {AYSEN_COMUNAS.map((comuna) => <option key={comuna} value={comuna}>{comuna}</option>)}
-            </optgroup>
-            <option value={OUTSIDE_AYSEN}>{OUTSIDE_AYSEN}</option>
-          </select>
-          {error("comuna")}
-        </div>
-        <div className="field">
-          <label htmlFor="contacto-rubro">Rubro</label>
-          <select {...fieldProps("rubro")} defaultValue="" required>
-            <option value="" disabled>Elige</option>
-            {RUBROS.map((rubro) => <option key={rubro} value={rubro}>{rubro}</option>)}
-          </select>
-          {error("rubro")}
-        </div>
-        <div className="field">
-          <label htmlFor="contacto-servicio">Te interesa</label>
-          <select
-            {...fieldProps("servicio")}
-            value={servicio ?? ""}
-            onChange={(event) => onServicioChange((event.target.value || null) as ServicioId | null)}
-            required
-          >
-            <option value="" disabled>Elige</option>
-            {SERVICIOS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-          {error("servicio")}
-        </div>
-        <div className="field">
-          <label htmlFor="contacto-sitio">Sitio actual <span>(opcional)</span></label>
-          <input {...fieldProps("sitio")} type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={LIMITS.sitio.max} placeholder="tunegocio.cl" />
-          {error("sitio")}
-        </div>
-        <div className="field field-wide">
-          <label htmlFor="contacto-mensaje">¿Qué necesitas?</label>
-          <textarea {...fieldProps("mensaje")} rows={3} maxLength={LIMITS.mensaje.max} placeholder="Ej.: tengo un hostal en Puyuhuapi y quiero recibir reservas online." required />
-          {error("mensaje")}
-        </div>
-        <div className="field field-wide">
-          <label htmlFor="contacto-contacto">Correo o WhatsApp</label>
-          <input {...fieldProps("contacto")} type="text" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={LIMITS.contacto.max} placeholder="tu@correo.cl o 9 1234 5678" required />
-          {error("contacto")}
-        </div>
-      </div>
+    <form ref={formRef} id="contacto-form" className="contact-form letter" action="/api/contacto" method="post" noValidate onSubmit={onSubmit}>
+      {/* Una carta para completar, no una planilla: la misma voz y la misma
+          tipografía del resto del sitio. Cada blanco tiene su etiqueta para
+          lectores de pantalla. */}
+      <p className="letter-head"><span>tu mensaje</span><span>respondemos en menos de 24 h</span></p>
+
+      <p className="letter-line">
+        Hola, soy{" "}
+        <label className="sr-only" htmlFor="contacto-nombre">Tu nombre</label>
+        <input {...fieldProps("nombre")} className="blank" type="text" autoComplete="name" maxLength={LIMITS.nombre.max} placeholder="tu nombre" size={10} required />
+        <span className="letter-opt">
+          {" "}de{" "}
+          <label className="sr-only" htmlFor="contacto-negocio">Tu negocio (opcional)</label>
+          <input {...fieldProps("negocio")} className="blank" type="text" autoComplete="organization" maxLength={LIMITS.negocio.max} placeholder="tu negocio" size={11} />
+        </span>
+        . Me interesa:
+      </p>
+
+      <fieldset className="chips" aria-describedby={describedBy("servicio")}>
+        <legend className="sr-only">Qué te interesa</legend>
+        {SERVICIOS.map((s, index) => (
+          <label key={s.id} className={servicio === s.id ? "chip is-on" : "chip"}>
+            <input
+              type="radio"
+              name="servicio"
+              value={s.id}
+              id={index === 0 ? "contacto-servicio" : undefined}
+              checked={servicio === s.id}
+              onChange={() => { onServicioChange(s.id); if (errors.servicio) setErrors((c) => ({ ...c, servicio: undefined })); }}
+            />
+            <span>{s.label}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <p className="letter-line letter-message">
+        <label htmlFor="contacto-mensaje">Les cuento:</label>
+        <textarea {...fieldProps("mensaje")} className="blank" rows={2} maxLength={LIMITS.mensaje.max} placeholder="tengo un hostal en Puyuhuapi y quiero recibir reservas online…" required />
+      </p>
+
+      <p className="letter-line">
+        Escríbanme a{" "}
+        <label className="sr-only" htmlFor="contacto-contacto">Tu correo o WhatsApp</label>
+        <input {...fieldProps("contacto")} className="blank" type="text" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={LIMITS.contacto.max} placeholder="correo o WhatsApp" size={15} required />
+        .
+      </p>
+
+      {Object.values(errors).some(Boolean) && (
+        <ul className="letter-errors">
+          {FIELD_ORDER.filter((f) => errors[f]).map((f) => (
+            <li key={f} id={`${f}-error`}>{errors[f]}</li>
+          ))}
+        </ul>
+      )}
 
       {/* Honeypot: fuera de la vista y del tabulador. Las personas no lo llenan. */}
       <div className="hp" aria-hidden="true">
@@ -175,11 +166,11 @@ export default function ContactForm({ servicio, onServicioChange }: Props) {
       </div>
       <input type="hidden" name="t" value={shownAt ?? ""} readOnly />
 
-      <div className="form-actions">
-        <button className="btn btn-dark" type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>
-          {status === "sending" ? "Enviando…" : "Enviar mensaje"}
+      <div className="form-actions letter-actions">
+        <button className="letter-send" type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>
+          <span>{status === "sending" ? "Enviando…" : "Enviar"}</span><i aria-hidden="true">→</i>
         </button>
-        <p className="form-note">Respondemos en menos de 24 h. Tus datos solo se usan para responderte.</p>
+        <p className="form-note">Tus datos solo se usan para responderte.</p>
       </div>
 
       <div className="form-status" role="status" aria-live="polite">
