@@ -236,9 +236,27 @@ export default async function FichaProspecto({ params, searchParams }: Props) {
                 {auditoria.enlaces_probados !== undefined && <Fila k="Enlaces rotos" v={`${auditoria.rotos?.length ?? 0} de ${auditoria.enlaces_probados}`} />}
                 {auditoria.peso_imagenes_kb !== undefined && <Fila k="Imágenes portada" v={`${(auditoria.peso_imagenes_kb / 1024).toFixed(1)} MB`} />}
               </dl>
+              {!!auditoria.para_correo?.length && (
+                <div className="mt-3 rounded-lg bg-sky-50 p-3 text-sm">
+                  <p className="font-medium text-sky-900">Para el correo, en simple</p>
+                  <ul className="mt-1 space-y-1 text-sky-900">
+                    {auditoria.para_correo.map((c, i) => <li key={i}><strong>{c.tema}:</strong> {c.texto}</li>)}
+                  </ul>
+                  <p className="mt-2 text-xs text-sky-700">Base sugerida: agrégale algo que hayas visto en este sitio.</p>
+                </div>
+              )}
+              {!!auditoria.fortalezas?.length && (
+                <p className="mt-2 text-sm text-emerald-800"><strong>Está bien:</strong> {auditoria.fortalezas.join(" · ")}</p>
+              )}
               <ul className="mt-3 space-y-2 text-sm">
                 {(auditoria.hallazgos ?? []).map((h, i) => (
-                  <li key={i}><span className={`mr-1 rounded px-1.5 py-0.5 text-xs font-medium ${SEV[h.severidad] ?? ""}`}>{h.categoria ?? h.severidad}</span>{h.texto}</li>
+                  <li key={i}>
+                    <span className={`mr-1 rounded px-1.5 py-0.5 text-xs font-medium ${SEV[h.severidad] ?? ""}`}>{h.categoria ?? h.severidad}</span>
+                    {h.generico && <span className="mr-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500">genérico</span>}
+                    {h.segun_rubro && <span className="mr-1 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-700" title={`Solo si es ${h.segun_rubro}`}>según rubro</span>}
+                    {h.texto}
+                    {h.cliente && <span className="mt-0.5 block text-slate-500">→ {h.cliente}</span>}
+                  </li>
                 ))}
               </ul>
             </section>

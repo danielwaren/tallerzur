@@ -149,7 +149,7 @@ https://www.tallerzur.cl
 Si no desean recibir más comunicaciones comerciales, pueden responder indicando "No".
 ```
 
-Ejemplo aprobado por Daniel (Patagonia Ruta Sur):
+Ejemplo aprobado por Daniel (Patagonia Ruta Sur; la viñeta de Google ya no se escribiría así, ver "Que cada correo sea distinto"):
 
 ```
 * Velocidad: la portada tarda más de 5 segundos en cargar desde un teléfono. Sus imágenes ocupan cerca de 4 MB, lo que dificulta la navegación con señal móvil.
@@ -161,15 +161,36 @@ En TallerZur podemos ayudarles mediante el rediseño y optimización de su sitio
 
 Si el negocio **no tiene sitio** (solo redes), cambia "Revisamos <dominio>…" por "Revisamos su presencia en internet y encontramos algunas oportunidades de mejora:" y las viñetas hablan de lo que pasa hoy (solo Instagram, no aparece en Google, sin forma de reservar).
 
-Las viñetas, por tema (usa la `categoria` de cada hallazgo en `data/auditorias/<dominio>.json`):
+### Que cada correo sea distinto y se entienda (decisión de Daniel, 2026-12-18)
+
+Daniel revisó los borradores y en la mayoría decían lo mismo ("imágenes sin descripción, falta título principal y mapa del sitio", "certificado de seguridad", "componentes antiguos") y en un lenguaje muy técnico. Desde ahora:
+
+1. **Parte de `para_correo`** de `data/auditorias/<dominio>.json`: `auditar.py` ya elige 3–4 hallazgos, lo más concreto primero, y cada hallazgo trae `cliente`, la misma observación contada desde quien visita el sitio. Úsalo como base y **reescríbelo con lo que viste en ESE sitio**: el nombre de una sección, una foto, una frase de la portada, la temporada que anuncian, el tipo de huésped que reciben.
+2. **Al menos una viñeta que solo sirva para ese negocio**, de la revisión a mano: "la página de tarifas todavía muestra la temporada 2023-2024", "el botón «Reservar» del menú lleva a una página vacía", "en el teléfono, las fotos del lago tapan el número de contacto". Si al cambiar el nombre del negocio la viñeta serviría para cualquier otro, no cuenta.
+3. **Cada viñeta dice qué le pasa al cliente del negocio**, no qué le falta al código: "quien busca cabañas desde el celular tiene que hacer zoom para leer las tarifas", no "no tiene viewport".
+4. **Lo genérico va al final y a lo más una vez** (`generico: true` en la revisión: descripciones de imágenes, mapa del sitio, título h1, datos para Google, piezas antiguas, redirección a https). Nunca abre un correo y nunca se juntan tres en una viñeta. Si es lo único que hay de Google, mejor sin viñeta de Google.
+5. **`segun_rubro`** (reservas, inglés, mapa): úsalos solo si calzan con el negocio. Un lodge de pesca con clientes extranjeros sí; una ferretería no.
+6. **Reconoce algo concreto que está bien** (`fortalezas` de la revisión o lo que viste): "la galería de fotos del río se ve muy bien en el teléfono". Una frase, antes de "En TallerZur podemos ayudarles…".
+7. **Palabras que no van en el correo**, ni en el asunto: viewport, responsive, SSL, certificado, HTTPS, HTTP, CMS, plugin, WordPress (salvo que ellos lo nombren), jQuery, h1, alt, texto alternativo, metadatos, meta descripción, sitemap, mapa del sitio, datos estructurados, indexar, servidor, código, MB por imagen, px. Di lo que se ve: "candado de seguridad", "aviso de sitio no seguro", "la plataforma del sitio", "las fotos pesan mucho", "Google no las puede mostrar".
+8. **Varía la forma**: no empieces dos viñetas igual ni copies la frase de `cliente` tal cual en dos correos del mismo día. Lee 2 borradores recientes (`borradores/`) antes de escribir y no repitas sus frases.
+9. **El asunto** usa el hecho más concreto cuando lo hay ("El sitio de Cabañas X pide hacer zoom en el teléfono"); si no, el de siempre.
+
+Antes/después (un mismo hallazgo):
+
+- Antes: "Google: 128 de 130 imágenes no tienen descripción, y faltan título principal y mapa del sitio."
+- Después: "Google: las fotos del lago y de las cabañas no tienen una descripción escrita, así que no aparecen cuando alguien busca imágenes de Puerto Cisnes."
+- Antes: "Seguridad: el certificado vence el 22 de diciembre; además la dirección sin https no lleva a la versión segura y hay componentes antiguos."
+- Después: "Seguridad: el 22 de diciembre vence el candado de seguridad del sitio. Desde ese día, quien entre verá un aviso de «sitio no seguro» antes de poder leer."
+
+Las viñetas, por tema (usa la `tema` o la `categoria` de cada hallazgo en `data/auditorias/<dominio>.json`):
 
 - **Celular** (va primero si existe): "la página no se adapta al teléfono: se ve en miniatura y hay que hacer zoom para leer", "el contenido es más ancho que la pantalla y la página se corre de lado", "el nombre se corta en la pantalla del teléfono". Si no hay problema de celular, no lo inventes.
 - **Velocidad:** "la portada tarda más de N segundos en cargar desde un teléfono", fotos muy pesadas (di cuántos MB).
-- **Seguridad:** "componentes de WordPress que requieren actualización", "sin https el navegador lo marca «No seguro»", certificado o dominio vencido o por vencer.
+- **Seguridad:** "la plataforma del sitio lleva años sin actualizarse", "el navegador lo marca «No seguro»", candado de seguridad o dominio vencido o por vencer (con la fecha).
 - **Actualización:** © viejo, temporadas, reseñas o precios de años pasados (di el año).
 - **Contacto:** falta WhatsApp, formulario que no funciona, datos de contacto de la plantilla, correo con dominio vencido.
 - **Diseño** (rediseño): lo que se ve, sin juicios: "la portada es un bloque de texto sin fotos de sus cabañas", "en el teléfono, el botón para reservar queda al final de la página", "el sitio usa una plantilla de demostración con textos genéricos".
-- **Google:** solo si hay evidencia en la revisión (sin descripción para Google, sin título principal, `noindex`, sin datos de negocio para el mapa, imágenes sin descripción, sin sitemap). Nunca una viñeta de Google genérica sin hallazgo detrás.
+- **Google:** solo si hay evidencia y dice algo de ese negocio: "en Google aparece con el nombre «Inicio»", "la portada le pide a Google que no la muestre", "no aparece al buscar «cabañas en Puerto Cisnes»" (si lo buscaste). Lo genérico (imágenes sin descripción, mapa del sitio, título h1) a lo más una vez y en palabras simples.
 
 Bloques del servicio según `servicio_sugerido`:
 
@@ -181,7 +202,7 @@ Bloques del servicio según `servicio_sugerido`:
 Reglas:
 - **Cada viñeta tiene evidencia** en `data/auditorias/<dominio>.json` (y la captura `data/capturas/<dominio>-celular.png` para lo del celular) o una URL concreta. Si no lo pudiste comprobar, no va.
 - **Nunca ofensivo ni alarmista.** "Oportunidades de mejora", no "problemas graves". Reconoce lo que está bien.
-- Lenguaje simple: nada de "viewport", "SSL", "CMS", "jQuery", "responsive" en el correo; di lo que ve el cliente.
+- Lenguaje simple: ver la lista de palabras que no van (punto 7 de "Que cada correo sea distinto"); di lo que ve el cliente.
 - No menciones precios ni plazos. Sí: la primera asesoría es gratuita y la cotización llega por escrito.
 - 110–190 palabras desde el saludo hasta el número de WhatsApp (las URL no cuentan).
 - URL completas (`https://…`): el correo se copia como texto plano.

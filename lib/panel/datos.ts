@@ -46,7 +46,11 @@ export type Entrante = {
   leido: boolean;
 };
 
-export interface Hallazgo { severidad: "alta" | "media" | "baja"; codigo: string; categoria?: string; texto: string; url: string }
+export interface Hallazgo {
+  severidad: "alta" | "media" | "baja"; codigo: string; categoria?: string; texto: string; url: string;
+  /** Lo mismo, contado al cliente sin palabras técnicas (lenguaje_cliente.py). */
+  cliente?: string; tema?: string; generico?: boolean; segun_rubro?: string;
+}
 export interface Celular {
   ancho_dibujo?: number; escala?: number; ancho_contenido?: number; texto_chico?: number; textos?: number;
   carga_s?: number | null; captura?: string; nota?: string; error?: string;
@@ -59,6 +63,7 @@ export interface Auditoria {
   enlaces_probados?: number; rotos?: { url: string; estado: string | number }[];
   peso_imagenes_kb?: number; gravedad_sugerida?: number; hallazgos: Hallazgo[];
   celular?: Celular; descripcion?: string; sitemap?: boolean;
+  fortalezas?: string[]; para_correo?: { tema: string; codigo: string; texto: string }[];
 }
 
 const COLUMNAS_LISTA =

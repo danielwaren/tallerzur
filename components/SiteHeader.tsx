@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { whatsappUrl } from "@/lib/contact";
 import SoundToggle from "@/components/SoundToggle";
+import { BrandMark } from "@/components/BrandMark";
 
 /** Secciones que sigue el indicador del header (en orden vertical). */
 const sectionLinks = [
@@ -113,7 +114,7 @@ export default function SiteHeader() {
     <>
       <div ref={progressRef} className="progress" aria-hidden="true" />
       <header ref={headerRef} className="header">
-        <a className="brand" href="#top" aria-label="TallerZur, volver al inicio"><span>TALLER</span><span>ZUR</span></a>
+        <a className="brand" href="#top" aria-label="TallerZur, volver al inicio"><BrandMark className="brand-mark" size={30} /><span className="brand-text"><span>TALLER</span><span>ZUR</span></span></a>
         {/* Sin aria-live: cambiaba en cada scroll. Es decorativo. */}
         <p className="header-context" aria-hidden="true">
           <small>{String(currentIndex + 1).padStart(2, "0")}</small>
