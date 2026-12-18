@@ -67,7 +67,9 @@ body.has-custom-cursor .arrival :is(input,textarea){cursor:text}
 .header::before{content:"";position:absolute;z-index:-1;inset:.8rem 1rem;border:1px solid rgba(231,235,225,.14);border-radius:1rem;background:rgba(10,13,10,.93);box-shadow:0 16px 50px rgba(2,5,3,.22),inset 0 1px 0 rgba(255,255,255,.05);opacity:0;transform:translateY(-8px) scale(.985);transition:opacity .45s var(--ease),transform .6s var(--ease);pointer-events:none}
 .header.is-scrolled{mix-blend-mode:normal;color:#eef0e8}
 .header.is-scrolled::before{opacity:1;transform:none}
-.brand{display:flex;flex-direction:column;width:max-content;font-size:.76rem;font-weight:600;line-height:.92;letter-spacing:.08em}
+.brand{display:flex;align-items:center;gap:.6rem;width:max-content;font-size:.76rem;font-weight:600;line-height:.92;letter-spacing:.08em}
+.brand-text{display:flex;flex-direction:column}
+.brand-mark{flex:none;display:block}
 .header-context{justify-self:center;display:grid;grid-template-columns:repeat(5,auto);align-items:center;gap:.72rem;margin:0;font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;white-space:nowrap}
 .header-context small{font:500 .64rem/1 var(--sans);opacity:.56;animation:navContextIn .55s var(--ease)}
 .header-context strong{min-width:6.4rem;font:500 .7rem/1 var(--sans);letter-spacing:.16em;animation:navContextIn .55s var(--ease)}
@@ -347,6 +349,9 @@ body.has-custom-cursor .arrival :is(input,textarea){cursor:text}
 footer{position:relative;z-index:12;padding:7rem var(--gutter) 2rem;background:var(--ink)}
 .footer-mark{overflow:hidden;white-space:nowrap;font:400 clamp(4.5rem,13.8vw,14rem)/.8 var(--serif);letter-spacing:-.075em}
 .footer-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 2rem;margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.7rem;text-transform:uppercase;letter-spacing:.14em}
+.footer-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2rem}
+.footer-top .footer-mark{min-width:0}
+.footer-seal{flex:none;display:block;width:clamp(6.5rem,13vw,11rem);height:auto}
 .footer-links{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem}
 .footer-links a{display:inline-flex;align-items:center;min-height:2.75rem}
 .footer-links a[href^="mailto"]{text-transform:none;letter-spacing:.04em}

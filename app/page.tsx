@@ -13,6 +13,7 @@ import { PROJECTS } from "@/lib/projects";
 import { FAQ } from "@/lib/faq";
 import { COORDS, professionalServiceJsonLd, faqJsonLd } from "@/lib/seo";
 import { CONTACT_EMAIL, whatsappUrl } from "@/lib/contact";
+import { BrandSeal } from "@/components/BrandMark";
 
 /**
  * Página de servidor. El contenido (servicios, proyectos, preguntas…) llega
@@ -198,7 +199,10 @@ export default function Home() {
       </main>
 
       <footer>
-        <div className="footer-mark" aria-hidden="true">TALLERZUR</div>
+        <div className="footer-top">
+          <div className="footer-mark" aria-hidden="true">TALLERZUR</div>
+          <BrandSeal className="footer-seal" size={176} idPrefix="sello-pie" />
+        </div>
         <div className="footer-row">
           <span>© 2026 TallerZur · Puerto Cisnes, Aysén</span>
           <span className="footer-links">

@@ -1,5 +1,6 @@
 import { whatsappUrl } from "@/lib/contact";
 import { COORDS } from "@/lib/seo";
+import { BrandMark } from "@/components/BrandMark";
 
 /**
  * 404 con la voz del sitio. Sin lluvia (no se monta WeatherLayer): es una
@@ -12,7 +13,7 @@ import { COORDS } from "@/lib/seo";
 export default function NotFound() {
   return (
     <main className="lost">
-      <a className="brand" href="/" aria-label="TallerZur, volver al inicio"><span>TALLER</span><span>ZUR</span></a>
+      <a className="brand" href="/" aria-label="TallerZur, volver al inicio"><BrandMark className="brand-mark" size={30} /><span className="brand-text"><span>TALLER</span><span>ZUR</span></span></a>
       <div className="lost-body">
         <p className="section-label">404 · Puerto Cisnes</p>
         <h1>Este sendero<br /><em>no lleva a ninguna parte.</em></h1>

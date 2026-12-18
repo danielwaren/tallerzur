@@ -53,7 +53,8 @@ CATEGORIAS = {
     "funcionamiento": ["caido", "error_http", "rotos", "flash", "frames", "dominio_por_vencer", "solo_redes",
                        "form_mailto", "html_antiguo", "doctype_antiguo"],
     "contenido": ["copyright_viejo", "contenido_viejo"],
-    "contacto": ["sin_whatsapp"],
+    "contacto": ["sin_whatsapp", "tel_no_clicable", "sin_mapa", "sin_reservas"],
+    "idiomas": ["sin_ingles"],
     "velocidad": ["lento", "imagenes_pesadas", "lento_celular"],
     "visibilidad": ["noindex", "titulo_generico", "sin_descripcion", "sin_h1", "sin_sitemap", "sin_datos_estructurados", "sin_alt"],
 }
@@ -274,6 +275,22 @@ def analizar_html(html: str, url: str, H: list, info: dict):
     if not info["whatsapp"]:
         hallazgo(H, "baja", "sin_whatsapp", "No tiene botón de WhatsApp, que en Aysén es la forma más común de consultar.", url)
 
+    # Lo que vive el cliente del negocio (no técnico): ¿puede llamar, llegar, reservar, leerlo en inglés?
+    info["imagenes"] = len(imgs)
+    info["imagenes_sin_alt"] = len(sin_alt)
+    info["tel_clicable"] = bool(re.search(r'href=["\']tel:', html, re.I))
+    if info["telefonos"] and not info["tel_clicable"] and not info["whatsapp"]:
+        hallazgo(H, "baja", "tel_no_clicable", f"Publica el teléfono {info['telefonos'][0]} como texto, sin enlace tel: (en el celular no se puede tocar para llamar).", url)
+    info["mapa"] = bool(re.search(r"google\.[a-z.]+/maps|maps\.google|goo\.gl/maps|maps\.app\.goo\.gl|openstreetmap|mapbox", low))
+    if not info["mapa"]:
+        hallazgo(H, "baja", "sin_mapa", "La portada no tiene mapa ni enlace a Google Maps.", url)
+    info["reservas"] = bool(re.search(r"reserv|book(ing)?\b|disponibilidad|cloudbeds|motopress|checkfront|airbnb|simplybook|sirvoy|lobbypms", low))
+    if not info["reservas"]:
+        hallazgo(H, "baja", "sin_reservas", "La portada no muestra un botón ni un formulario para reservar o consultar disponibilidad.", url)
+    info["ingles"] = bool(re.search(r'hreflang=["\']en|href=["\'][^"\']*/en/|lang=en|>\s*(english|en)\s*<|translate\.google|gtranslate|weglot', low))
+    if not info["ingles"]:
+        hallazgo(H, "baja", "sin_ingles", "No tiene versión en inglés ni selector de idioma.", url)
+
 
 def probar_enlaces(html: str, base: str, max_enlaces: int, H: list, info: dict, s: requests.Session):
     host = urlparse(base).hostname
@@ -402,6 +419,12 @@ def revisar_celular(url: str, dom: str, H: list, captura: bool):
 
 # ---------------------------------------------------------------- principal
 def auditar(entrada: str, max_enlaces: int = 30, celular: bool = True, captura: bool = False):
+    """Revisa el sitio y agrega, para cada hallazgo, cómo decírselo al cliente (ver lenguaje_cliente.py)."""
+    import lenguaje_cliente
+    return lenguaje_cliente.anotar(_auditar(entrada, max_enlaces, celular, captura))
+
+
+def _auditar(entrada: str, max_enlaces: int = 30, celular: bool = True, captura: bool = False):
     url = normalizar_url(entrada)
     dom = dominio_de(url)
     H, info = [], {"entrada": entrada, "dominio": dom, "fecha": HOY.isoformat()}
@@ -577,7 +600,18 @@ def imprimir(a: dict):
         print("⚠ " + a["nota_js"])
     print(f"\n## Hallazgos ({len(a['hallazgos'])}) · gravedad sugerida {a.get('gravedad_sugerida', 0)}/35")
     for h in a["hallazgos"]:
-        print(f"- [{h['severidad']}] {h.get('categoria', '')}: {h['texto']}" + (f"  ({h['url']})" if h["url"] else ""))
+        marca = " · genérico" if h.get("generico") else (" · según rubro: " + h["segun_rubro"] if h.get("segun_rubro") else "")
+        print(f"- [{h['severidad']}{marca}] {h.get('categoria', '')}: {h['texto']}" + (f"  ({h['url']})" if h["url"] else ""))
+        if h.get("cliente"):
+            print(f"    → al cliente: {h['cliente']}")
+    if a.get("fortalezas"):
+        print("\n## Lo que está bien (para reconocerlo en el correo)")
+        for f in a["fortalezas"]:
+            print(f"- {f}")
+    if a.get("para_correo"):
+        print("\n## Para el correo (lo más concreto primero; reescríbelo con lo que veas en el sitio)")
+        for c in a["para_correo"]:
+            print(f"* {c['tema']}: {c['texto']}")
 
 
 def subir_al_panel(res):
