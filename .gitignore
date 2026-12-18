@@ -49,3 +49,4 @@ dev*.log
 # builds de Nitro / Vercel
 /.output/
 /.vercel/
+__pycache__/
