@@ -19,7 +19,7 @@ Esta carpeta vive dentro del sitio (`prospeccion/` del repo de tallerzur.cl). Lo
 - `OPORTUNIDADES.md`: resumen que genera `python3 scripts/prospectos.py resumen` (también queda en el panel, «Resumen»).
 - `data/` y `borradores/` son copias de trabajo locales: no se suben a GitHub.
 - `scripts/auditar.py`: revisión puntual de un sitio (robots.txt, HTTPS, certificado, ©, CMS, enlaces rotos, dominio, visibilidad en Google) y **prueba real en celular** con Firefox headless (necesita el Firefox de snap con geckodriver; deja una captura en `data/capturas/`).
-- `scripts/licitaciones.py` y `/licitaciones`: licitaciones de web en Mercado Público, **en todo Chile** (desiertas y abiertas), solo con la API oficial. Resultado en `LICITACIONES.md` (local). Ver `.claude/agents/explorador-licitaciones.md`.
+- `scripts/licitaciones.py` y `/licitaciones`: licitaciones de web en Mercado Público, **en todo Chile** (desiertas y abiertas), solo con la API oficial. Resultado en `LICITACIONES.md` (local) y en el panel, sección «Licitaciones» (se sube solo, tabla `documentos`, nombre `licitaciones.json`). Ver `.claude/agents/explorador-licitaciones.md`.
 - `scripts/notificar.sh`: aviso de escritorio (notify-send) si hay oportunidades 🔴.
 - Panel web: `app/panel/` del sitio (https://www.tallerzur.cl/panel, con contraseña). Lee y escribe la misma base. Los mensajes del formulario de tallerzur.cl llegan a «Mensajes del sitio» y, si son de un prospecto, lo marcan «Respondió». Los enlaces a tallerzur.cl de los borradores se muestran con `?ref=Z-0001` para reconocerlo.
 - `.claude/agents/` y `.claude/commands/`: subagentes y comandos.

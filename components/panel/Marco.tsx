@@ -4,6 +4,7 @@ const ENLACES = [
   { href: "/panel", texto: "Prospectos" },
   { href: "/panel/entrantes", texto: "Mensajes del sitio" },
   { href: "/panel/resumen", texto: "Resumen" },
+  { href: "/panel/licitaciones", texto: "Licitaciones" },
   { href: "/panel/clientes", texto: "Clientes actuales" },
   { href: "/panel/ayuda", texto: "Cómo se usa" },
 ];
