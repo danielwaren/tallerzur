@@ -62,7 +62,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var q=new URLSearchParams(location.search),s=sessionStorage;if(q.has("intro"))s.removeItem("tz-intro");if(!s.getItem("tz-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("intro-on")}catch(e){}})()`;
+const HEAD_SCRIPT = `(function(){var d=document.documentElement;if(location.pathname!=="/")return;try{var q=new URLSearchParams(location.search),s=sessionStorage;if(q.has("intro"))s.removeItem("tz-intro");if(!s.getItem("tz-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("intro-on")}catch(e){}})()`;
 
 export default function RootLayout({
   children,
