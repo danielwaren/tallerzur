@@ -16,7 +16,7 @@ Comandos en Claude Code: `/buscar`, `/licitaciones`, `/auditar dominio.cl`, `/op
 
 ## Licitaciones web en Mercado Público (todo Chile)
 
-`/licitaciones` (o `/licitaciones 60` para mirar 60 días atrás) busca en la API oficial de ChileCompra las licitaciones de sitios web **declaradas desiertas** y las **abiertas**, en todo Chile. Deja la lista en `LICITACIONES.md`, marca las desiertas que el organismo ya volvió a licitar y anota por qué quedó desierta cada una.
+`/licitaciones` (o `/licitaciones 60` para mirar 60 días atrás) busca en la API oficial de ChileCompra las licitaciones de sitios web **declaradas desiertas** y las **abiertas**, en todo Chile. Deja la lista en `LICITACIONES.md` y en el panel (**https://www.tallerzur.cl/panel/licitaciones**), marca las desiertas que el organismo ya volvió a licitar y anota por qué quedó desierta cada una.
 
 Sin Claude: `python3 scripts/licitaciones.py buscar --dias 30`.
 

@@ -22,8 +22,10 @@ Uso:
   python3 scripts/licitaciones.py buscar [--dias 30] [--sin-abiertas] [--sin-detalle]
   python3 scripts/licitaciones.py ver 1234-56-LE26        # ficha completa de una licitación, en JSON
   python3 scripts/licitaciones.py resumen                 # rehace LICITACIONES.md desde data/licitaciones.json
+  python3 scripts/licitaciones.py subir                   # vuelve a subir la lista al panel /panel/licitaciones
 
 Resultados: data/licitaciones.json (copia local, se acumula entre búsquedas) y LICITACIONES.md.
+Cada búsqueda también los sube al panel: https://www.tallerzur.cl/panel/licitaciones (Supabase, tabla documentos).
 """
 import argparse
 import json
@@ -250,12 +252,25 @@ def leer_datos():
     return {"actualizado": "", "licitaciones": {}}
 
 
-def guardar_datos(d):
+def guardar_datos(d, subir=True):
     os.makedirs(os.path.dirname(DATOS), exist_ok=True)
     tmp = DATOS + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=1)
     os.replace(tmp, DATOS)
+    if subir:
+        subir_al_panel(d)
+
+
+def subir_al_panel(d):
+    """Deja la lista en el panel (https://www.tallerzur.cl/panel/licitaciones), tabla documentos de Supabase."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import nube
+        nube.guardar_documento("licitaciones.json", json.dumps(d, ensure_ascii=False))
+        print("Subido al panel: https://www.tallerzur.cl/panel/licitaciones", file=sys.stderr)
+    except SystemExit as e:  # nube.py sale con SystemExit si faltan claves o Supabase falla
+        print(f"AVISO: no se pudo subir al panel ({e}). Queda solo en {DATOS}", file=sys.stderr)
 
 
 def buscar(dias, abiertas=True, detalle=True):
@@ -399,6 +414,7 @@ def main():
     r = sub.add_parser("revisar")
     r.add_argument("codigos", nargs="+")
     sub.add_parser("resumen")
+    sub.add_parser("subir")
     a = p.parse_args()
     if a.cmd == "buscar":
         buscar(a.dias, abiertas=not a.sin_abiertas, detalle=not a.sin_detalle)
@@ -413,6 +429,8 @@ def main():
         d["licitaciones"][a.codigo]["nota"] = a.texto
         guardar_datos(d)
         escribir_resumen(d)
+    elif a.cmd == "subir":
+        subir_al_panel(leer_datos())
     else:
         escribir_resumen(leer_datos())
 
