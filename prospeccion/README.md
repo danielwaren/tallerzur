@@ -20,6 +20,8 @@ Comandos en Claude Code: `/buscar`, `/licitaciones`, `/auditar dominio.cl`, `/op
 
 Sin Claude: `python3 scripts/licitaciones.py buscar --dias 30`.
 
+**Sin ticket** también funciona, pero parcial: el agente busca códigos en mercadopublico.cl y los revisa con la API pública OCDS (`python3 scripts/licitaciones.py revisar 1234-56-LE26 ...`). Con el ticket la búsqueda recorre todo Chile.
+
 Necesita `MERCADOPUBLICO_TICKET` en el `.env.local` de la raíz del sitio: es gratis, uno por persona, y se pide con Clave Única en https://api.mercadopublico.cl/modules/IniciarSesion.aspx (llega por correo). La API permite 10.000 consultas al día; una búsqueda de 30 días usa unas 30 a 60.
 
 ## Requisitos

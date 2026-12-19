@@ -13,7 +13,12 @@ Necesita un ticket de la API (gratis, uno por persona, se pide con Clave Única 
 https://api.mercadopublico.cl/modules/IniciarSesion.aspx). Guárdalo como
 MERCADOPUBLICO_TICKET=... en el .env.local de la raíz del sitio. El ticket nunca se imprime.
 
+Sin ticket: `revisar CODIGO ...` usa la API pública OCDS de ChileCompra (no pide ticket) para
+leer una licitación por su código, ver si está desierta y guardarla. No sirve para listar todo
+Chile de una vez: los códigos los encuentra el agente buscando en mercadopublico.cl.
+
 Uso:
+  python3 scripts/licitaciones.py revisar 1234-56-LE26 [2345-1-L126 ...]   # sin ticket (OCDS)
   python3 scripts/licitaciones.py buscar [--dias 30] [--sin-abiertas] [--sin-detalle]
   python3 scripts/licitaciones.py ver 1234-56-LE26        # ficha completa de una licitación, en JSON
   python3 scripts/licitaciones.py resumen                 # rehace LICITACIONES.md desde data/licitaciones.json
@@ -39,6 +44,7 @@ RESUMEN = os.path.join(RAIZ, "LICITACIONES.md")
 
 API = "https://api.mercadopublico.cl/servicios/v1/publico/licitaciones.json"
 FICHA = "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion={}"
+OCDS = "https://api.mercadopublico.cl/APISOCDS/OCDS/tender/{}"
 PAUSA = 1.2  # segundos entre consultas: la API corta las peticiones seguidas
 
 # Frases que casi siempre son un sitio o una plataforma web.
@@ -118,6 +124,83 @@ def consultar(**params):
             raise SystemExit(f"La API respondió: {msg}")
         return datos.get("Listado") or []
     return []
+
+
+def _get_json(url):
+    for intento in range(4):
+        time.sleep(PAUSA * (intento + 1))
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "tallerzur-licitaciones/1.0"}), timeout=60) as r:
+                return json.loads(r.read().decode("utf-8-sig"))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            if intento == 3:
+                raise SystemExit(f"ERROR {e.code} en {url}")
+        except (urllib.error.URLError, TimeoutError) as e:
+            if intento == 3:
+                raise SystemExit(f"ERROR de conexión con {url}: {e}")
+
+
+def desde_ocds(codigo, datos):
+    """Ficha a partir de la API pública OCDS (sin ticket). Usa la última versión publicada."""
+    if not datos or not datos.get("releases"):
+        return None
+    rel = sorted(datos["releases"], key=lambda r: r.get("date") or "")[-1]
+    t = rel.get("tender") or {}
+    comprador = next((p for p in rel.get("parties") or [] if "buyer" in (p.get("roles") or [])), {})
+    dir_ = comprador.get("address") or {}
+    det = (t.get("statusDetails") or "").strip()
+    n = re.match(r"(\d+)", det)
+    estado = ESTADOS.get(int(n.group(1))) if n else (det or t.get("status") or "")
+    items = t.get("items") or []
+    categorias = sorted({str((i.get("classification") or {}).get("id") or "") for i in items} - {""})
+    texto = " ".join([t.get("title") or "", t.get("description") or ""] + [i.get("description") or "" for i in items])
+    nivel = 2 if any(c.startswith(CATEGORIA_WEB) for c in categorias) else puntaje_web(texto)
+    ofertas = (rel.get("bids") or {}).get("details")
+    valor = (t.get("value") or {})
+    return {
+        "codigo": codigo,
+        "nombre": (t.get("title") or "").strip(),
+        "estado": estado,
+        "web": nivel,
+        "organismo": (t.get("procuringEntity") or {}).get("name") or comprador.get("name", ""),
+        "unidad": comprador.get("name", ""),
+        "comuna": dir_.get("locality", ""),
+        "region": (dir_.get("region") or "").strip(),
+        "tipo": t.get("procurementMethodDetails", ""),
+        "monto_estimado": valor.get("amount"),
+        "moneda": valor.get("currency", ""),
+        "publicada": _fecha((t.get("tenderPeriod") or {}).get("startDate")),
+        "cierre": _fecha((t.get("tenderPeriod") or {}).get("endDate")),
+        "fecha_estado": _fecha(rel.get("date")) if estado == "desierta" else "",
+        "oferentes": len(ofertas) if isinstance(ofertas, list) else None,
+        "acta": "",
+        "contacto": "",
+        "descripcion": re.sub(r"\s+", " ", t.get("description") or "")[:600],
+        "categorias": categorias,
+        "ficha": FICHA.format(urllib.parse.quote(codigo)),
+        "fuente": "ocds",
+    }
+
+
+def revisar(codigos):
+    datos = leer_datos()
+    hoy = date.today().isoformat()
+    for codigo in codigos:
+        ficha = desde_ocds(codigo, _get_json(OCDS.format(urllib.parse.quote(codigo))))
+        if not ficha:
+            print(f"{codigo}: no aparece en la API pública", file=sys.stderr)
+            continue
+        previo = datos["licitaciones"].get(codigo) or {}
+        ficha["visto"] = previo.get("visto") or hoy
+        ficha["nota"] = previo.get("nota", "")
+        datos["licitaciones"][codigo] = ficha
+        print(f"{codigo}: {ficha['estado']} · {'web' if ficha['web'] else 'NO parece web'} · {ficha['nombre'][:70]} · {ficha['organismo']} · {ficha['region']}")
+    marcar_relicitadas(datos["licitaciones"])
+    datos["actualizado"] = datetime.now().isoformat(timespec="minutes")
+    guardar_datos(datos)
+    escribir_resumen(datos)
 
 
 def _fecha(v):
@@ -313,10 +396,14 @@ def main():
     n = sub.add_parser("nota")
     n.add_argument("codigo")
     n.add_argument("texto")
+    r = sub.add_parser("revisar")
+    r.add_argument("codigos", nargs="+")
     sub.add_parser("resumen")
     a = p.parse_args()
     if a.cmd == "buscar":
         buscar(a.dias, abiertas=not a.sin_abiertas, detalle=not a.sin_detalle)
+    elif a.cmd == "revisar":
+        revisar(a.codigos)
     elif a.cmd == "ver":
         print(json.dumps(consultar(codigo=a.codigo), ensure_ascii=False, indent=1))
     elif a.cmd == "nota":
