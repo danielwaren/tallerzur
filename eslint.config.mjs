@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Sitios de clientes ya generados: se editan en su propio proyecto.
+    "public/disenos/**",
   ]),
 ]);
 
