@@ -59,6 +59,23 @@ async function legacyRouteRules() {
   return rules;
 }
 
+/**
+ * Propuestas para clientes: sitios estáticos en public/disenos/<cliente>, sin
+ * indexar. La dirección con «ñ» (/diseños/…) lleva a la misma página: así se
+ * puede dictar por teléfono de las dos formas.
+ */
+function disenosRouteRules() {
+  const a = "/disenos/lafquen/";
+  return {
+    "/disenos/**": { headers: { "X-Robots-Tag": "noindex, nofollow" } },
+    // La ñ puede llegar codificada o no, según quién compare la ruta.
+    "/dise%C3%B1os/lafquen": { redirect: { to: a, status: 302 as const } },
+    "/dise%C3%B1os/lafquen/**": { redirect: { to: `${a}**`, status: 302 as const } },
+    "/diseños/lafquen": { redirect: { to: a, status: 302 as const } },
+    "/diseños/lafquen/**": { redirect: { to: `${a}**`, status: 302 as const } },
+  };
+}
+
 export default defineConfig(async () => {
   const server = {
     host: "0.0.0.0",
@@ -78,7 +95,7 @@ export default defineConfig(async () => {
       resolve: {
         alias: [{ find: /^tailwindcss$/, replacement: fileURLToPath(new URL("./node_modules/tailwindcss/index.css", import.meta.url)) }],
       },
-      plugins: [vinext(), nitro({ routeRules: await legacyRouteRules() })],
+      plugins: [vinext(), nitro({ routeRules: { ...(await legacyRouteRules()), ...disenosRouteRules() } })],
     };
   }
 
